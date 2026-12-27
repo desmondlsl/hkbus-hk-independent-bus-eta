@@ -6,30 +6,27 @@ import eslint from "vite-plugin-eslint"
 
 // https://vitejs.dev/config/
 
-const mobile = !!/android|ios/.exec(process.env.TAURI_ENV_PLATFORM);
+const mobile = !!/android|ios/.exec(process.env.TAURI_ENV_PLATFORM ?? "");
 
-export default defineConfig(({mode}: ConfigEnv) => {
+export default defineConfig(({ mode }: ConfigEnv) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
     plugins: [
-      react(), 
-      eslint({
-        
-      }), 
-      basicSsl(), 
-      VitePWA(getPwaOptions(env))
+      react(),
+      eslint({}),
+      ...(!mobile ? [basicSsl()] : []),
+      VitePWA(getPwaOptions(env)),
     ],
     server: {
-      https: !mobile,
       host: true,
       port: mobile ? 80 : 443,
       // port: parseInt(env.PORT ?? "9100", 10),
       // strictPort: true,
     },
     build: {
-      outDir: "./build"
-    }
-  }
+      outDir: "./build",
+    },
+  };
 });
 
 const getPwaOptions = (env: Record<string, string>): Partial<VitePWAOptions> => {
