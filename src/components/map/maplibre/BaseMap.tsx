@@ -11,7 +11,8 @@ import {
   type MapProps,
   type MapEvent,
 } from "react-map-gl/maplibre";
-import maplibregl from "maplibre-gl";
+import { addProtocol, setWorkerUrl } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { PMTiles, Protocol } from "pmtiles";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Box, type SxProps, type Theme } from "@mui/material";
@@ -30,10 +31,11 @@ import { CachedPMTilesSource } from "./CachedPMTilesSource";
 let protocolRegistered = false;
 const ensurePMTilesProtocol = () => {
   if (protocolRegistered) return;
+  setWorkerUrl(workerUrl);
   const protocol = new Protocol();
   const source = new CachedPMTilesSource(VECTOR_PMTILES_URL);
   protocol.add(new PMTiles(source));
-  maplibregl.addProtocol("pmtiles", protocol.tile);
+  addProtocol("pmtiles", protocol.tile);
   protocolRegistered = true;
 };
 

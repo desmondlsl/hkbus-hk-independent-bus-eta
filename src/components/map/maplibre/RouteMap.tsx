@@ -326,8 +326,8 @@ const MapEffects = ({
     onApplied();
   }, [pending, onApplied, m]);
 
-  // Register the direction-arrow image via `styleimagemissing` so it survives
-  // light/dark restyles (which clear registered images) with no icon fetch.
+  // Register the direction-arrow image via `setMissingStyleImageResolver` so it
+  // survives light/dark restyles (which clear registered images) with no icon fetch.
   useEffect(() => {
     const map = m.getRawMap();
     if (!map) return;
@@ -338,11 +338,10 @@ const MapEffects = ({
         map.addImage(ROUTE_ARROW_ID, makeRouteArrow(), { pixelRatio: 2 });
       }
     };
-    const onMissing = (e: { id: string }) => ensure(e.id);
-    map.on("styleimagemissing", onMissing);
+    map.setMissingStyleImageResolver((id) => ensure(id));
     ensure();
     return () => {
-      map.off("styleimagemissing", onMissing);
+      map.setMissingStyleImageResolver(null);
     };
   }, [m]);
   return null;

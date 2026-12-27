@@ -41,9 +41,13 @@ const Notice = () => {
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
-                p: ({ ...props }) => <Typography variant="body1" {...props} />,
-                a: ({ ...props }) => (
-                  <Link sx={linkSx} target="_blank" {...props} />
+                p: ({ children }) => (
+                  <Typography variant="body1">{children}</Typography>
+                ),
+                a: ({ href, title, children }) => (
+                  <Link sx={linkSx} target="_blank" href={href} title={title}>
+                    {children}
+                  </Link>
                 ),
               }}
             >
